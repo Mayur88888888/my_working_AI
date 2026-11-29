@@ -1,183 +1,171 @@
 # Codex Mobile
-
+origional APP :
 [![Android CI](https://github.com/aeewws/codex-mobile-oneapk/actions/workflows/android-ci.yml/badge.svg)](https://github.com/aeewws/codex-mobile-oneapk/actions/workflows/android-ci.yml)
 [![MIT License](https://img.shields.io/github/license/aeewws/codex-mobile-oneapk)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Android%209%2B%20arm64--v8a-3DDC84)
-![Status](https://img.shields.io/badge/status-single--apk%20prototype-0A7EA4)
+![Platform](https://img.shields.io/badge/platform-Android%209%2B%20arm64--v8a%20%7C%20x86__64-3DDC84)
+![Status](https://img.shields.io/badge/status-offline--gguf%20single--apk-0A7EA4)
 
-The primary repository experience is Chinese-first. For the main landing page, see [README.md](README.md).
+Codex Mobile is an Android AI coding assistant designed as a mobile-native product rather than a terminal wrapper.
 
-Codex Mobile is an Android app that turns a real local Codex runtime into a phone-native product instead of a terminal-first workflow.
+This version runs **100% offline using local `.gguf` models** via on-device `llama.cpp` inference and writes generated files **directly into any user-selected folder** via Android's Storage Access Framework (SAF). It requires no internet connection, no root access, no external Termux installation, and no OpenAI login—with English as the sole default language across the entire app.
 
-This rebuild no longer depends on the Termux app itself. The APK embeds an arm64 runtime payload, manages its own private `CODEX_HOME`, and controls `codex app-server` directly from the app.
-
-Quick links: [Project brief](docs/project-brief.en.md) · [Setup](docs/setup.en.md) · [Roadmap](docs/roadmap.en.md) · [Chinese README](README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+Quick links: [Project brief](docs/project-brief.en.md) · [Setup](docs/setup.en.md) · [Roadmap](docs/roadmap.en.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Direct Download
 
-If you want to install and try the app without building from source, download the APK from Releases:
+If you want to install and use the app without building from source, download the APK from the Releases page:
 
-- [Latest release](https://github.com/aeewws/codex-mobile-oneapk/releases/latest)
-- Recommended asset: `codex-mobile-oneapk-oss-debug-arm64-v8a.apk`
+- [Latest release]
+- Recommended asset: `app-debug.apk` (`io.github.aeewws.codexmobile`)
 
 Fastest path after install:
 
-1. Install the APK
-2. Allow the required runtime permissions on first launch
-3. If the device is rooted, grant root to improve keepalive and background recovery
-4. Open the command page and use `Login` or `Device Code`
-5. Start using Codex after auth completes
+1. Install the APK on your Android device
+2. Open **Workspace** and pick any local `.gguf` model file from device storage
+3. Select an **Output Folder** using the system folder picker (with persistent read/write access)
+4. Choose your preferred folder write mode (`Read-Only`, `Ask Before Write`, or `Auto-Write`)
+5. Start chatting offline and writing code or files directly into your selected folder
 
 ## Why This Exists
 
-The terminal workflow is powerful, but it is not a good mobile product. Codex Mobile is an attempt to make local AI coding usable on a real Android phone without pretending the terminal is the final UI.
+Terminal-first coding workflows are powerful on desktop, but poorly suited for touchscreens and mobile environments. Codex Mobile focuses on turning local AI-assisted coding into a true Android-first workflow without requiring cloud connectivity or root setup.
 
-The project is focused on:
+Current focus areas:
 
-- chat-first mobile interaction
-- thread recovery after reconnects or backgrounding
-- local backend lifecycle management
-- exposing model, reasoning, and permission controls without raw terminal UX
-- keeping login, logout, and device-code auth inside the product flow
+- Chat-first mobile coding experience running fully offline on-device
+- Direct reading, editing, and writing inside a user-chosen project folder
+- Local thread persistence, history management, and streaming generation controls
+- Mobile-friendly model parameter tuning (`n_ctx`, CPU threads, temperature, max tokens)
+- Safe, zero-broad-permission file access compliant with modern Android storage rules
 
-## What Changed In This Rebuild
+## What Changed In This Version
 
-- single APK: the app manages an embedded arm64 runtime instead of depending on an external Termux app
-- app-private state: auth, config, session index, and backend logs live under the app's private `CODEX_HOME`
-- in-app auth: browser OAuth, device-code login, and local logout are exposed in the command UI
-- app-managed backend: the app probes, starts, stops, and restarts the local `codex app-server`
-- root is optional: it is now mainly used for keepalive and hardening rather than basic runtime availability
+- **Offline `.gguf` Inference Engine:** Integrated on-device `llama.cpp` (`llamacpp-kotlin`) as the default engine—no internet, no embedded CLI binary, and no OpenAI account required.
+- **Direct Selected-Folder File Writing:** Added Android SAF (`OpenDocumentTree` + `DocumentFile`) support to browse, read, create, overwrite, and delete files directly inside the chosen output folder, with path-traversal protection and automatic subfolder creation.
+- **AI File Directives & One-Tap Save:** Automatically parses `<read_file>` and `<write_file>` / fenced file directives during offline generation (respecting your write permission mode), and adds a **Write to Folder** button directly on chat code blocks.
+- **English-Only Localization & Cleanup:** Replaced all Chinese UI strings, runtime messages, and resources with English, and removed legacy Chinese WebView assets and region-specific pickers (such as WPS Office).
+- **Zero Root & Zero Broad Storage Permissions:** Runs completely unrooted using Android's system Photo Picker and SAF document pickers, while keeping the legacy CLI backend available in **Settings** as an optional mode.
 
 ## Current Status
 
-Codex Mobile is an active prototype shaped by real device use.
+This project is an active, functional Android prototype built around local on-device inference and direct workspace editing.
 
-- Android app built with Jetpack Compose
-- supports packaging a community-built Codex arm64 runtime into the APK at build time
-- first public target is `arm64-v8a`
-- in-app login, device-code auth, logout, and backend recovery
-- Chinese-first UI and repository presentation
-- root is optional, but improves keepalive and background reliability
+- Native Android app built with Jetpack Compose and Material Design 3
+- Supports `arm64-v8a` and `x86_64` ABIs out of the box
+- Runs local `.gguf` models offline with streaming token output and stop controls
+- Persists offline conversations, renames, archives, and model/folder selections locally
+- English-only UI and documentation
+- Optional legacy CLI backend mode available in **Settings** for advanced custom setups
 
-This repository is the app project itself. It is not a one-click exported phone image.
+This repository publishes the Android app source project only, not bundled GGUF model weights.
 
 ## Screenshots
 
-| Attachment Sheet | History | Settings |
+| Attachments | History | Settings |
 | --- | --- | --- |
-| ![Attachment sheet](docs/images/attachments.jpg) | ![History screen](docs/images/history.jpg) | ![Settings screen](docs/images/settings.jpg) |
+| ![Attachments](docs/images/attachments.jpg) | ![History](docs/images/history.jpg) | ![Settings](docs/images/settings.jpg) |
 
-## Current Features
+## Current Capabilities
 
-- unpack the embedded runtime into the app-private directory on first launch
-- auto-start and reconnect to the local `codex app-server`
-- mobile chat UI for real Codex threads
-- history, archive, restore, rename, and delete flows
-- model switching, reasoning level switching, permission modes, and Fast mode
-- browser OAuth login, device-code login, and local logout
-- image and document attachment entry points in the main UI
-- long-thread recovery improvements for unstable mobile/runtime conditions
+- Pick any local `.gguf` model with header validation, automatic reload on launch, and configurable `n_ctx`, thread count, temperature, and max tokens
+- Select a target output folder via SAF with persistent read/write access across app restarts
+- Inspect, create, edit, and delete files inside the selected folder from the **Workspace → Files** panel
+- Execute automatic `<read_file>` context lookups and `<write_file>` creations/updates with **Read-Only**, **Ask Before Write**, or **Auto-Write** permission modes
+- Save any generated code block to a custom relative path in one tap via **Write to Folder**
+- Attach images (Camera / Photo Picker) and documents (PDF, DOCX, XLSX, text, or files from the selected folder) without broad storage permissions
+- Manage offline chat threads locally (create, switch, rename, archive, restore, delete)
+- Optionally switch to the legacy CLI backend in **Settings** if an embedded/local runtime is provided
 
-## Architecture
+## Architecture Overview
 
 ```mermaid
 graph TD
-    A[Codex Mobile App<br>Jetpack Compose UI] --> B[Embedded Runtime Manager]
-    B --> C[App Private CODEX_HOME]
-    A --> D[Auth Manager]
-    A --> E[Backend Manager]
-    D -->|ChatGPT OAuth / Device Code| F[OpenAI Auth]
-    E -->|launch / stop / probe| G[codex app-server<br>local websocket]
-    G --> H[Codex CLI Runtime]
-    E --> I[Optional Root Hardening]
+    A[Codex Mobile App<br>Jetpack Compose UI] --> B[Local GGUF Engine<br>llama.cpp on-device]
+    A --> C[Workspace File Manager<br>Android SAF / DocumentFile]
+    A --> D[Offline Conversation Store<br>Local JSON History]
+    B -->|Streaming tokens & directives| E[Workspace Action Parser<br>read_file / write_file]
+    E -->|Respects PermissionMode| C
+    C -->|Direct Read / Write| F[User-Selected Folder]
+    A -.->|Optional Legacy Mode| G[CLI Backend Manager]
 
     style A fill:#0A7EA4,stroke:#fff,stroke-width:2px,color:#fff
     style B fill:#3DDC84,stroke:#fff,stroke-width:2px,color:#fff
-    style G fill:#333,stroke:#fff,stroke-width:2px,color:#fff
+    style C fill:#333,stroke:#fff,stroke-width:2px,color:#fff
 ```
 
-## Repository Health
+## Repository Signals
 
-- Android CI runs on pull requests and on pushes to `main`
-- issue templates and a pull request template are included for repeatable maintenance
-- dependency updates are configured through Dependabot
-- a basic security policy and maintainer ownership file are included
+- Android CI runs on pull requests and pushes to `main`
+- Issue templates and pull request templates are configured
+- Dependabot is enabled for dependency updates
+- Security policy and code ownership files are included
 
-## Compatibility And Setup
+## Environment & Runtime Expectations
 
-Direct end-user expectations:
+End-user requirements:
 
-- Android 9+ device
-- `arm64-v8a`
-- a usable browser on-device
-- optional root; root improves keepalive and background reliability
+- Android 9+ device (`minSdk 28`)
+- `arm64-v8a` or `x86_64` architecture
+- A `.gguf` model file stored on the device
+- No internet connection, browser login, or root access required for offline mode
 
-Developer build environment:
+Developer build requirements:
 
-- Android 9+ device
-- `arm64-v8a`
-- a build-time runtime archive or unpacked directory to package into the APK
-- a usable browser on-device for OAuth or device-code verification
-- optional root access for keepalive and background hardening
+- JDK 21 and Android SDK (compileSdk 36, minSdk 28, targetSdk 36)
+- Standard Gradle build (no external runtime archive required for offline GGUF mode)
+- Optional: `CODEX_MOBILE_RUNTIME_ARCHIVE` only if you want to package an optional CLI runtime for the legacy backend mode
 
-Quick start and environment notes live in [docs/setup.en.md](docs/setup.en.md).
-
-This project is best evaluated as "an Android product shell around a local coding runtime", not as a general-purpose Android app that can run without environment assumptions.
+See [docs/setup.en.md](docs/setup.en.md) for additional setup notes.
 
 ## Development
 
-Build channels:
+Build configuration:
 
-- `legacyDebug` keeps package compatibility with the working phone install line
-- `ossDebug` uses the public `io.github.aeewws.codexmobile` application id for open-source distribution
+- Single unified package (`io.github.aeewws.codexmobile`) with `arm64-v8a` and `x86_64` native support
+- Uses `androidx.documentfile` for SAF folder operations and `llamacpp-kotlin` for local GGUF inference
 
-Provide a runtime input before building, for example:
-
-```bash
-export CODEX_MOBILE_RUNTIME_ARCHIVE=/absolute/path/to/@mmmbuto/codex-cli-termux/package
-```
-
-Local development commands:
+Common local commands:
 
 ```bash
-./gradlew testLegacyDebugUnitTest testOssDebugUnitTest
-./gradlew assembleLegacyDebug
-./gradlew assembleOssDebug
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
 ```
 
-The repository also includes a GitHub Actions workflow that builds both debug channels on pushes and pull requests.
+(Optional) If packaging a legacy CLI runtime archive alongside the offline GGUF engine:
 
-## Project Scope
+```bash
+export CODEX_MOBILE_RUNTIME_ARCHIVE=/absolute/path/to/codex-runtime-package
+```
 
-This repository intentionally excludes private and device-specific runtime data.
+## Repository Boundaries
 
-Not included here:
+This repository contains the Android application source code only.
 
-- app-private auth files and login caches
-- local Codex session history
-- runtime backup archives
-- device-specific proxy or root configuration
-- private debugging artifacts
-- local `local.properties`
+Excluded from the repository:
 
-## Limitations
+- `.gguf` model weights and user-generated workspace files
+- Local offline chat histories (`offline_gguf_threads.json`)
+- App-private auth/runtime files and caches
+- Embedded runtime archives or device-specific root configurations
+- Machine-local `local.properties` or private release keystores
 
-- first release supports `arm64-v8a` only
-- the runtime payload must be injected at build time and is not committed to the repo
-- keepalive and root-hardening behavior still vary by device, ROM, and root stack
-- device-code verification page compatibility is still being polished
-- reconnect and long-thread stability are still being hardened
+## Current Limitations
 
-## Open Source Direction
+- Inference speed and maximum context size depend on device RAM, CPU performance, and `.gguf` quantization size
+- `.gguf` model files must be provided on-device by the user (none are bundled inside the APK)
+- Small or heavily quantized local models may require explicit prompting to reliably emit `<write_file>` tags instead of standard Markdown code blocks (use the **Write to Folder** button on any code block as a fallback)
+- Legacy CLI backend mode still requires a separate runtime archive injected at build time
 
-Immediate repository priorities are tracked in [docs/roadmap.en.md](docs/roadmap.en.md).
+## Roadmap & Contributing
 
-If you want to contribute, start with [CONTRIBUTING.md](CONTRIBUTING.md).
+See [docs/roadmap.en.md](docs/roadmap.en.md) for upcoming plans.
+
+If you would like to contribute, please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Notes
 
-This project is not affiliated with OpenAI or Termux. The APK currently embeds a community-packaged Codex CLI arm64 runtime, but the runtime lifecycle is managed by the app itself.
+This project is not affiliated with OpenAI, `llama.cpp` maintainers, or Termux. On-device GGUF inference is powered by `llamacpp-kotlin` / `llama.cpp`, and direct folder access relies exclusively on Android's standard Storage Access Framework.
 
 ## License
 
-This project is released under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
