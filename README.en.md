@@ -117,38 +117,6 @@ Developer build requirements:
 
 See [docs/setup.en.md](docs/setup.en.md) for additional setup notes.
 
-## Development
-
-Build configuration:
-
-- Single unified package (`io.github.aeewws.codexmobile`) with `arm64-v8a` and `x86_64` native support
-- Uses `androidx.documentfile` for SAF folder operations and `llamacpp-kotlin` for local GGUF inference
-
-Common local commands:
-
-```bash
-./gradlew testDebugUnitTest
-./gradlew assembleDebug
-```
-
-(Optional) If packaging a legacy CLI runtime archive alongside the offline GGUF engine:
-
-```bash
-export CODEX_MOBILE_RUNTIME_ARCHIVE=/absolute/path/to/codex-runtime-package
-```
-
-## Repository Boundaries
-
-This repository contains the Android application source code only.
-
-Excluded from the repository:
-
-- `.gguf` model weights and user-generated workspace files
-- Local offline chat histories (`offline_gguf_threads.json`)
-- App-private auth/runtime files and caches
-- Embedded runtime archives or device-specific root configurations
-- Machine-local `local.properties` or private release keystores
-
 ## Current Limitations
 
 - Inference speed and maximum context size depend on device RAM, CPU performance, and `.gguf` quantization size
