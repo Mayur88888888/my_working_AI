@@ -16,7 +16,7 @@ Quick links: [Project brief](docs/project-brief.en.md) · [Setup](docs/setup.en.
 If you want to install and use the app without building from source, download the APK from the Releases page:
 
 - [Latest release]
-- Recommended asset: `app-debug.apk` (`io.github.aeewws.codexmobile`)
+- Recommended asset: 
 
 Fastest path after install:
 
